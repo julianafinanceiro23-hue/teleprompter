@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prompter">
+<meta name="theme-color" content="#000000">
+<title>Teleprompter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--h:38%;--fs:34px;--bgA:.55;--acc:#ff2d55;--ok:#00c27a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-family:"Schibsted Grotesk",system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;color:inherit;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
+#cam.mir{transform:scaleX(-1)}
+
+/* faixa do texto */
+#pr{position:fixed;top:0;left:0;right:0;height:var(--h);padding-top:env(safe-area-inset-top);background:rgba(0,0,0,var(--bgA));overflow:hidden;touch-action:none;
+  -webkit-mask-image:linear-gradient(transparent 0,#000 14%,#000 82%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 14%,#000 82%,transparent 100%)}
+#txt{position:absolute;left:0;right:0;top:0;padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left));font-size:var(--fs);line-height:1.35;font-weight:700;white-space:pre-wrap;word-break:break-word;will-change:transform;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+#txt.flip{transform-origin:center}
+#line{position:absolute;left:0;right:0;top:30%;height:0;border-top:2px solid rgba(255,45,85,.7);pointer-events:none}
+#line::before{content:"";position:absolute;left:6px;top:-8px;border:7px solid transparent;border-left:10px solid var(--acc)}
+#grip{position:fixed;left:50%;transform:translate(-50%,-50%);top:var(--h);width:64px;height:28px;display:grid;place-items:center;touch-action:none;z-index:3}
+#grip::after{content:"";width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.75)}
+
+/* barra de controles */
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:center;gap:6px;
+  padding:12px max(12px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:linear-gradient(transparent,rgba(0,0,0,.65));z-index:4}
+.ib{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ib svg{width:26px;height:26px;fill:#fff}
+.ib small{display:none}
+#rec{width:76px;height:76px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;background:rgba(0,0,0,.25)}
+#rec i{width:58px;height:58px;border-radius:50%;background:var(--acc);transition:.2s}
+#rec.on i{width:30px;height:30px;border-radius:7px}
+
+#hud{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(108px + env(safe-area-inset-bottom));background:var(--acc);padding:4px 12px;border-radius:8px;font-weight:800;font-variant-numeric:tabular-nums;display:none;z-index:4}
+#hud.show{display:block}
+#count{position:fixed;inset:0;display:none;place-items:center;font-size:160px;font-weight:800;z-index:6;text-shadow:0 4px 30px rgba(0,0,0,.6);pointer-events:none}
+#count.show{display:grid}
+
+/* paisagem: controles na lateral direita */
+@media (orientation:landscape) and (max-height:600px){
+  #bar{top:0;left:auto;width:auto;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) 10px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.6))}
+  .ib{width:46px;height:46px}
+  #rec{width:66px;height:66px}#rec i{width:50px;height:50px}
+  #pr{right:calc(96px + env(safe-area-inset-right))}
+  #grip{left:calc(50% - 48px)}
+  #hud{bottom:auto;top:calc(var(--h) + 12px);left:calc(50% - 48px)}
+}
+
+/* painéis */
+.sheet{position:fixed;inset:0;z-index:8;display:none;background:rgba(0,0,0,.5)}
+.sheet.show{display:flex;align-items:flex-end;justify-content:center}
+.card{width:100%;max-width:640px;max-height:92%;overflow:auto;background:#fff;color:#0b0b0b;border-radius:22px 22px 0 0;padding:20px max(20px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));-webkit-user-select:text;user-select:text}
+@media (orientation:landscape) and (max-height:600px){.sheet.show{align-items:center}.card{border-radius:22px;max-height:94%}}
+@media (prefers-color-scheme:dark){.card{background:#16161a;color:#f3f3f3}.card textarea,.card .seg button{background:#232329;color:#f3f3f3;border-color:#333}}
+.card h2{margin:0 0 12px;font-size:26px;line-height:1.1;font-weight:800}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+textarea{width:100%;min-height:42vh;border:2px solid #e2e2e2;border-radius:14px;padding:14px;font-size:17px;line-height:1.5;resize:vertical;background:#fafafa;color:#0b0b0b}
+.btn{min-height:48px;padding:0 20px;border-radius:14px;font-weight:800;font-size:17px;background:#0b0b0b;color:#fff}
+@media (prefers-color-scheme:dark){.btn{background:#fff;color:#0b0b0b}}
+.btn.acc{background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btns .btn{flex:1 1 140px}
+label.f{display:block;margin:16px 0 4px;font-weight:700}
+label.f span{float:right;font-weight:500;opacity:.7;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.tog{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-top:1px solid rgba(128,128,128,.25);font-weight:700}
+.tog input{width:26px;height:26px;accent-color:var(--acc)}
+.muted{font-size:14px;opacity:.7;margin:8px 0 0;line-height:1.45}
+.meta{font-size:14px;opacity:.7}
+#review video{width:100%;max-height:52vh;border-radius:14px;background:#000}
+
+/* tela inicial */
+#start{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px;padding:32px max(28px,env(safe-area-inset-left));background:var(--acc);color:#fff}
+#start h1{margin:0;font-size:clamp(40px,11vw,64px);line-height:1.02;font-weight:800;max-width:12ch}
+#start p{margin:0;font-size:18px;line-height:1.45;max-width:34ch}
+#start .btn{background:#fff;color:#0b0b0b;min-height:56px;padding:0 28px;font-size:19px}
+#start.hide{display:none}
+#err{font-size:15px;background:rgba(0,0,0,.25);padding:10px 14px;border-radius:12px;display:none;max-width:40ch}
+@media (prefers-reduced-motion:reduce){#rec i{transition:none}}
+</style>
+</head>
+<body>
+
+<video id="cam" playsinline autoplay muted></video>
+
+<div id="pr"><div id="txt"></div><div id="line"></div></div>
+<div id="grip" aria-label="Arrastar para mudar a altura do texto"></div>
+
+<div id="hud">00:00</div>
+<div id="count">3</div>
+
+<nav id="bar">
+  <button class="ib" id="bEdit" aria-label="Editar roteiro"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>
+  <button class="ib" id="bPlay" aria-label="Rolar / pausar texto"><svg viewBox="0 0 24 24" id="icoPlay"><path d="M8 5v14l11-7z"/></svg></button>
+  <button id="rec" aria-label="Gravar"><i></i></button>
+  <button class="ib" id="bFlip" aria-label="Trocar câmera"><svg viewBox="0 0 24 24"><path d="M20 5h-3.17L15 3H9L7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm-8 13a5 5 0 0 1-4.9-4H5l3-3 3 3H9.1A3 3 0 0 0 15 13h2a5 5 0 0 1-5 5zm4-5-3-3h1.9A3 3 0 0 0 9 11H7a5 5 0 0 1 9.9 1H19z"/></svg></button>
+  <button class="ib" id="bSet" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></button>
+</nav>
+
+<!-- editor -->
+<div class="sheet" id="sEdit"><div class="card">
+  <div class="row"><h2>Roteiro</h2><span class="meta" id="wc"></span></div>
+  <textarea id="script" aria-label="Texto do roteiro" placeholder="Cole ou escreva seu texto aqui…"></textarea>
+  <p class="muted">Dica: deixe uma linha em branco entre os blocos para respirar entre as frases.</p>
+  <div class="btns"><button class="btn ghost" id="bClear">Limpar</button><button class="btn" id="bDone">Pronto</button></div>
+</div></div>
+
+<!-- ajustes -->
+<div class="sheet" id="sSet"><div class="card">
+  <h2>Ajustes</h2>
+  <label class="f" for="spd">Velocidade <span id="vSpd"></span></label>
+  <input type="range" id="spd" min="1" max="20" step="1">
+  <label class="f" for="fs">Tamanho da letra <span id="vFs"></span></label>
+  <input type="range" id="fs" min="18" max="80" step="1">
+  <label class="f" for="hh">Altura da faixa de texto <span id="vHh"></span></label>
+  <input type="range" id="hh" min="20" max="85" step="1">
+  <label class="f" for="op">Escurecer fundo do texto <span id="vOp"></span></label>
+  <input type="range" id="op" min="0" max="90" step="5">
+  <div class="tog" style="margin-top:12px"><span>Contagem regressiva (3 s)</span><input type="checkbox" id="cd"></div>
+  <div class="tog"><span>Voltar ao início ao gravar</span><input type="checkbox" id="rst"></div>
+  <div class="tog"><span>Espelhar o texto (para refletor)</span><input type="checkbox" id="mt"></div>
+  <div class="tog"><span>Espelhar a imagem da câmera frontal</span><input type="checkbox" id="mc"></div>
+  <p class="muted">O espelho da câmera é só na tela; o vídeo gravado sai normal. Toque no texto para pausar e arraste para voltar ou avançar.</p>
+  <div class="btns"><button class="btn" id="bSetOk">Fechar</button></div>
+</div></div>
+
+<!-- revisão -->
+<div class="sheet" id="sRev"><div class="card" id="review">
+  <h2>Vídeo gravado</h2>
+  <video id="rv" playsinline controls></video>
+  <p class="meta" id="rvInfo"></p>
+  <div class="btns"><button class="btn ghost" id="bDiscard">Descartar</button><button class="btn acc" id="bSave">Salvar no iPhone</button></div>
+  <p class="muted">Em “Salvar no iPhone”, escolha <b>Salvar Vídeo</b> para mandar para o app Fotos.</p>
+  <a id="dl" style="display:none"></a>
+</div></div>
+
+<!-- início -->
+<section id="start">
+  <h1>Teleprompter com câmera</h1>
+  <p>Leia o roteiro olhando para a lente e grave o vídeo aqui mesmo, na vertical ou na horizontal.</p>
+  <button class="btn" id="bStart">Ativar câmera</button>
+  <div id="err"></div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={text:"Olá! Este é o seu teleprompter.\n\nToque no lápis para colar o seu roteiro.\n\nUse o botão de play para o texto rolar sozinho, ou toque no texto para pausar.\n\nArraste a barrinha branca para deixar a faixa maior ou menor.\n\nPara gravar, toque no botão vermelho. O texto começa a rolar junto com a gravação.\n\nGire o iPhone para gravar na horizontal: tudo se ajusta.\n\nBoa gravação!",spd:6,fs:34,hh:38,op:55,cd:true,rst:true,mt:false,mc:true,facing:"user"};
+let S={...DEF};
+try{Object.assign(S,JSON.parse(localStorage.getItem("tp")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("tp",JSON.stringify(S))}catch(e){}};
+
+const cam=$("cam"),pr=$("pr"),txt=$("txt");
+let stream=null,y=0,playing=false,last=0,rec=null,chunks=[],t0=0,tick=null,blob=null,wake=null;
+
+/* ---------- aparência ---------- */
+function apply(){
+  const r=document.documentElement.style;
+  r.setProperty("--fs",S.fs+"px");r.setProperty("--h",S.hh+"%");r.setProperty("--bgA",S.op/100);
+  txt.textContent=S.text||" ";
+  cam.classList.toggle("mir",S.facing==="user"&&S.mc);
+  $("vSpd").textContent=S.spd;$("vFs").textContent=S.fs+" px";$("vHh").textContent=S.hh+"%";$("vOp").textContent=S.op+"%";
+  for(const k of["spd","fs","hh","op"])$(k).value=S[k];
+  for(const k of["cd","rst","mt","mc"])$(k).checked=S[k];
+  draw();
+}
+function maxY(){return Math.max(0,txt.scrollHeight-pr.clientHeight*0.3)}
+function draw(){
+  const top=pr.clientHeight*0.3; // texto começa na linha de leitura
+  y=Math.min(Math.max(y,0),maxY());
+  txt.style.transform=`translateY(${top-y}px)`+(S.mt?" scaleX(-1)":"");
+}
+
+/* ---------- rolagem ---------- */
+function loop(t){
+  if(!playing)return;
+  const dt=last?(t-last)/1000:0;last=t;
+  y+=dt*S.spd*S.fs*0.12;
+  if(y>=maxY()){y=maxY();setPlay(false);draw();return}
+  draw();requestAnimationFrame(loop);
+}
+function setPlay(on){
+  playing=on;last=0;
+  $("icoPlay").innerHTML=on?'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';
+  if(on){if(y>=maxY())y=0;requestAnimationFrame(loop)}
+}
+$("bPlay").onclick=()=>setPlay(!playing);
+
+/* tocar para pausar, arrastar para rolar */
+let drag=null;
+pr.addEventListener("pointerdown",e=>{drag={y0:e.clientY,s:y,moved:false,was:playing};pr.setPointerCapture(e.pointerId)});
+pr.addEventListener("pointermove",e=>{if(!drag)return;const d=e.clientY-drag.y0;if(Math.abs(d)>6){drag.moved=true;if(playing)setPlay(false)}if(drag.moved){y=drag.s-d;draw()}});
+pr.addEventListener("pointerup",()=>{if(!drag)return;if(!drag.moved)setPlay(!drag.was);else if(drag.was)setPlay(true);drag=null});
+pr.addEventListener("pointercancel",()=>drag=null);
+
+/* arrastar a barrinha para mudar a altura */
+const grip=$("grip");let gd=false;
+grip.addEventListener("pointerdown",e=>{gd=true;grip.setPointerCapture(e.pointerId)});
+grip.addEventListener("pointermove",e=>{if(!gd)return;S.hh=Math.round(Math.min(85,Math.max(20,e.clientY/innerHeight*100)));document.documentElement.style.setProperty("--h",S.hh+"%");draw()});
+grip.addEventListener("pointerup",()=>{gd=false;save();apply()});
+
+/* ---------- câmera ---------- */
+async function startCam(){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({
+    video:{facingMode:S.facing,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},
+    audio:{echoCancellation:true,noiseSuppression:true}
+  });
+  cam.srcObject=stream;await cam.play().catch(()=>{});
+  apply();
+}
+$("bStart").onclick=async()=>{
+  const err=$("err");err.style.display="none";
+  if(!navigator.mediaDevices?.getUserMedia){err.textContent="Este navegador não liberou a câmera. Abra o link no Safari (endereço com https://).";err.style.display="block";return}
+  try{await startCam();$("start").classList.add("hide");keepAwake()}
+  catch(e){err.textContent="Não consegui acessar a câmera e o microfone. Toque em “aA” na barra do Safari → Ajustes do Site → permita Câmera e Microfone, e tente de novo.";err.style.display="block"}
+};
+$("bFlip").onclick=async()=>{if(rec)return;S.facing=S.facing==="user"?"environment":"user";save();try{await startCam()}catch(e){}};
+
+async function keepAwake(){try{wake=await navigator.wakeLock?.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&$("start").classList.contains("hide"))keepAwake()});
+
+/* ---------- gravação ---------- */
+function pickType(){
+  for(const t of["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"])
+    if(window.MediaRecorder?.isTypeSupported?.(t))return t;
+  return "";
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function countdown(){
+  if(!S.cd)return;const c=$("count");c.classList.add("show");
+  for(let i=3;i>0;i--){c.textContent=i;await sleep(1000)}
+  c.classList.remove("show");
+}
+async function startRec(){
+  if(!stream||!window.MediaRecorder)return;
+  setPlay(false);if(S.rst){y=0;draw()}
+  $("rec").classList.add("on");$("rec").disabled=true;
+  await countdown();$("rec").disabled=false;
+  chunks=[];const type=pickType();
+  try{rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:8e6}:{})}catch(e){rec=new MediaRecorder(stream)}
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=done;rec.start(1000);
+  t0=Date.now();const h=$("hud");h.classList.add("show");h.textContent="00:00";
+  tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);h.textContent=String(s/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},250);
+  setPlay(true);
+}
+function stopRec(){if(rec&&rec.state!=="inactive")rec.stop();setPlay(false)}
+function done(){
+  clearInterval(tick);$("hud").classList.remove("show");$("rec").classList.remove("on");
+  const type=rec.mimeType||chunks[0]?.type||"video/mp4";rec=null;
+  blob=new Blob(chunks,{type});
+  const rv=$("rv");if(rv.src)URL.revokeObjectURL(rv.src);rv.src=URL.createObjectURL(blob);
+  const secs=Math.round((Date.now()-t0)/1000);
+  $("rvInfo").textContent=`${Math.floor(secs/60)} min ${secs%60} s · ${(blob.size/1048576).toFixed(1)} MB`;
+  $("sRev").classList.add("show");
+}
+$("rec").onclick=()=>rec?stopRec():startRec();
+
+function fname(){const d=new Date(),p=n=>String(n).padStart(2,"0");return `teleprompter-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${blob.type.includes("mp4")?"mp4":"webm"}`}
+$("bSave").onclick=async()=>{
+  if(!blob)return;const file=new File([blob],fname(),{type:blob.type});
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}}
+  const a=$("dl");a.href=URL.createObjectURL(blob);a.download=file.name;a.click();
+};
+$("bDiscard").onclick=()=>{$("sRev").classList.remove("show");$("rv").pause();blob=null};
+
+/* ---------- painéis ---------- */
+const open=id=>{setPlay(false);$(id).classList.add("show")};
+const close=id=>$(id).classList.remove("show");
+for(const id of["sEdit","sSet"])$(id).addEventListener("click",e=>{if(e.target.id===id)close(id)});
+const wc=()=>{const n=(S.text.match(/\S+/g)||[]).length;$("wc").textContent=`${n} palavras · ~${Math.max(1,Math.round(n/140))} min`};
+$("bEdit").onclick=()=>{if(rec)return;$("script").value=S.text;wc();open("sEdit")};
+$("script").oninput=e=>{S.text=e.target.value;wc();save()};
+$("bClear").onclick=()=>{$("script").value="";S.text="";wc();save();$("script").focus()};
+$("bDone").onclick=()=>{close("sEdit");y=0;apply()};
+$("bSet").onclick=()=>open("sSet");
+$("bSetOk").onclick=()=>close("sSet");
+for(const k of["spd","fs","hh","op"])$(k).oninput=e=>{S[k]=+e.target.value;save();apply()};
+for(const k of["cd","rst","mt","mc"])$(k).onchange=e=>{S[k]=e.target.checked;save();apply()};
+
+/* ---------- orientação ---------- */
+const re=()=>requestAnimationFrame(draw);
+addEventListener("resize",re);addEventListener("orientationchange",()=>setTimeout(draw,300));
+new ResizeObserver(re).observe(pr);
+
+apply();
+}
+</script>
+</body>
+</html>
