@@ -131,8 +131,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
   <input type="range" id="op" min="0" max="90" step="5">
   <div class="tog" style="margin-top:12px"><span>Contagem regressiva (3 s)</span><input type="checkbox" id="cd"></div>
   <div class="tog"><span>Voltar ao início ao gravar</span><input type="checkbox" id="rst"></div>
+  <div class="tog"><span>Parar a gravação quando o texto acabar</span><input type="checkbox" id="auto"></div>
   <div class="tog"><span>Espelhar o texto (para refletor)</span><input type="checkbox" id="mt"></div>
   <div class="tog"><span>Espelhar a imagem da câmera frontal</span><input type="checkbox" id="mc"></div>
+  <p class="muted"><b>Controle remoto Bluetooth</b> (passador de slides ou teclado): <b>→</b>, <b>Page Down</b>, <b>Espaço</b> ou <b>Enter</b> começam e param a gravação; <b>←</b> ou <b>Page Up</b> pausam e continuam o texto; <b>↑</b> e <b>↓</b> mudam a velocidade.</p>
   <p class="muted">O espelho da câmera é só na tela; o vídeo gravado sai normal. Toque no texto para pausar e arraste para voltar ou avançar.</p>
   <div class="btns"><button class="btn" id="bSetOk">Fechar</button></div>
 </div></div>
@@ -159,7 +161,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const DEF={text:"Olá! Este é o seu teleprompter.\n\nToque no lápis para colar o seu roteiro.\n\nUse o botão de play para o texto rolar sozinho, ou toque no texto para pausar.\n\nArraste a barrinha branca para deixar a faixa maior ou menor.\n\nPara gravar, toque no botão vermelho. O texto começa a rolar junto com a gravação.\n\nGire o iPhone para gravar na horizontal: tudo se ajusta.\n\nBoa gravação!",spd:6,fs:34,hh:38,op:55,cd:true,rst:true,mt:false,mc:true,facing:"user"};
+const DEF={text:"Olá! Este é o seu teleprompter.\n\nToque no lápis para colar o seu roteiro.\n\nUse o botão de play para o texto rolar sozinho, ou toque no texto para pausar.\n\nArraste a barrinha branca para deixar a faixa maior ou menor.\n\nPara gravar, toque no botão vermelho. O texto começa a rolar junto com a gravação.\n\nGire o iPhone para gravar na horizontal: tudo se ajusta.\n\nBoa gravação!",spd:6,fs:34,hh:38,op:55,cd:true,rst:true,auto:true,mt:false,mc:true,facing:"user"};
 let S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem("tp")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("tp",JSON.stringify(S))}catch(e){}};
@@ -175,7 +177,7 @@ function apply(){
   cam.classList.toggle("mir",S.facing==="user"&&S.mc);
   $("vSpd").textContent=S.spd;$("vFs").textContent=S.fs+" px";$("vHh").textContent=S.hh+"%";$("vOp").textContent=S.op+"%";
   for(const k of["spd","fs","hh","op"])$(k).value=S[k];
-  for(const k of["cd","rst","mt","mc"])$(k).checked=S[k];
+  for(const k of["cd","rst","auto","mt","mc"])$(k).checked=S[k];
   draw();
 }
 function maxY(){return Math.max(0,txt.scrollHeight-pr.clientHeight*0.3)}
@@ -190,7 +192,7 @@ function loop(t){
   if(!playing)return;
   const dt=last?(t-last)/1000:0;last=t;
   y+=dt*S.spd*S.fs*0.12;
-  if(y>=maxY()){y=maxY();setPlay(false);draw();return}
+  if(y>=maxY()){y=maxY();setPlay(false);draw();if(rec&&S.auto)setTimeout(()=>{if(rec&&!playing)stopRec()},2000);return}
   draw();requestAnimationFrame(loop);
 }
 function setPlay(on){
@@ -301,7 +303,17 @@ $("bDone").onclick=()=>{close("sEdit");y=0;apply()};
 $("bSet").onclick=()=>open("sSet");
 $("bSetOk").onclick=()=>close("sSet");
 for(const k of["spd","fs","hh","op"])$(k).oninput=e=>{S[k]=+e.target.value;save();apply()};
-for(const k of["cd","rst","mt","mc"])$(k).onchange=e=>{S[k]=e.target.checked;save();apply()};
+for(const k of["cd","rst","auto","mt","mc"])$(k).onchange=e=>{S[k]=e.target.checked;save();apply()};
+
+/* ---------- controle remoto / teclado Bluetooth ---------- */
+addEventListener("keydown",e=>{
+  if(e.target.closest?.("textarea,input")||!$("start").classList.contains("hide"))return;
+  if(document.querySelector(".sheet.show"))return;
+  const k=e.key;
+  if([" ","Enter","ArrowRight","PageDown","MediaPlayPause"].includes(k)){e.preventDefault();if(!e.repeat&&!$("rec").disabled)$("rec").click()}
+  else if(["ArrowLeft","PageUp"].includes(k)){e.preventDefault();if(!e.repeat)setPlay(!playing)}
+  else if(k==="ArrowUp"||k==="ArrowDown"){e.preventDefault();S.spd=Math.min(20,Math.max(1,S.spd+(k==="ArrowUp"?1:-1)));save();apply()}
+});
 
 /* ---------- orientação ---------- */
 const re=()=>requestAnimationFrame(draw);
