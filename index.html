@@ -36,7 +36,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 #bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:center;gap:6px;
   padding:12px max(12px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
   background:linear-gradient(transparent,rgba(0,0,0,.65));z-index:4}
-.ib{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ib{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .ib svg{width:26px;height:26px;fill:#fff}
 .ib small{display:none}
 #rec{width:76px;height:76px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;background:rgba(0,0,0,.25)}
@@ -52,6 +52,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 #hand b i{display:block;height:100%;width:0;background:var(--ok)}
 #hand.hot{background:var(--ok)}#hand.hot b i{background:#fff}
 @media (orientation:landscape) and (max-height:600px){#hand{right:calc(110px + env(safe-area-inset-right))}}
+body.notext #pr,body.notext #grip{display:none}
+#bHide[aria-pressed=true]{background:#fff}#bHide[aria-pressed=true] svg{fill:#0b0b0b}
 #count{position:fixed;inset:0;display:none;place-items:center;font-size:160px;font-weight:800;z-index:6;text-shadow:0 4px 30px rgba(0,0,0,.6);pointer-events:none}
 #count.show{display:grid}
 
@@ -89,8 +91,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .meta{font-size:14px;opacity:.7}
 #review video{width:100%;max-height:44vh;border-radius:14px;background:#000;display:block}
 .part{margin:12px 0;padding-bottom:12px;border-bottom:1px solid rgba(128,128,128,.25)}
-.part .row{margin-top:6px}.part button{min-height:44px;padding:0 12px;font-weight:700;color:var(--acc)}
-#chip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:4;display:none;min-height:44px;padding:0 18px;border-radius:999px;background:#fff;color:#0b0b0b;font-weight:800;box-shadow:0 4px 20px rgba(0,0,0,.35)}
+.part .row{margin-top:6px;flex-wrap:wrap}.part button{min-height:44px;padding:0 12px;font-weight:700;color:var(--acc)}.part .sv{background:var(--acc);color:#fff;border-radius:12px;padding:0 16px}
+#chip{white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:4;display:none;min-height:44px;padding:0 18px;border-radius:999px;background:#fff;color:#0b0b0b;font-weight:800;box-shadow:0 4px 20px rgba(0,0,0,.35)}
 #chip.show{display:block}
 @media (orientation:landscape) and (max-height:600px){#chip{bottom:max(14px,env(safe-area-inset-bottom));left:calc(50% - 48px)}}
 
@@ -120,6 +122,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
   <button class="ib" id="bEdit" aria-label="Editar roteiro"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>
   <button class="ib" id="bPlay" aria-label="Rolar / pausar texto"><svg viewBox="0 0 24 24" id="icoPlay"><path d="M8 5v14l11-7z"/></svg></button>
   <button id="rec" aria-label="Gravar"><i></i></button>
+  <button class="ib" id="bHide" aria-label="Ocultar o texto" aria-pressed="false"><svg viewBox="0 0 24 24" id="icoHide"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></button>
   <button class="ib" id="bFlip" aria-label="Trocar câmera"><svg viewBox="0 0 24 24"><path d="M20 5h-3.17L15 3H9L7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm-8 13a5 5 0 0 1-4.9-4H5l3-3 3 3H9.1A3 3 0 0 0 15 13h2a5 5 0 0 1-5 5zm4-5-3-3h1.9A3 3 0 0 0 9 11H7a5 5 0 0 1 9.9 1H19z"/></svg></button>
   <button class="ib" id="bSet" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></button>
 </nav>
@@ -145,12 +148,11 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
   <input type="range" id="op" min="0" max="90" step="5">
   <div class="tog" style="margin-top:12px"><span>Contagem regressiva (3 s)</span><input type="checkbox" id="cd"></div>
   <div class="tog"><span>Começar do início do texto na 1ª parte</span><input type="checkbox" id="rst"></div>
-  <div class="tog"><span>Encerrar quando o texto acabar</span><input type="checkbox" id="auto"></div>
   <div class="tog"><span>Gestos: 👍 grava, ✋ pausa</span><input type="checkbox" id="hnd"></div>
   <p class="muted" id="hndInfo">Faça <b>joinha (👍)</b> para a câmera por 1 segundo para começar ou continuar. Mostre a <b>mão aberta (✋)</b> para pausar e respirar: o texto para onde estava e a parte fica guardada. O reconhecimento roda no próprio iPhone; nenhuma imagem sai dele.</p>
   <div class="tog"><span>Espelhar o texto (para refletor)</span><input type="checkbox" id="mt"></div>
   <div class="tog"><span>Espelhar a imagem da câmera frontal</span><input type="checkbox" id="mc"></div>
-  <p class="muted"><b>Controle remoto Bluetooth</b> (passador de slides ou teclado): <b>→</b>, <b>Page Down</b>, <b>Espaço</b> ou <b>Enter</b> gravam e pausam; <b>←</b> ou <b>Page Up</b> pausam e continuam o texto; <b>↑</b> e <b>↓</b> mudam a velocidade.</p>
+  <p class="muted"><b>Controle remoto Bluetooth</b> (passador de slides ou teclado): <b>→</b>, <b>Page Down</b>, <b>Espaço</b> ou <b>Enter</b> gravam e pausam; <b>←</b> ou <b>Page Up</b> pausam e continuam o texto; <b>↑</b> e <b>↓</b> mudam a velocidade. O botão do <b>olho</b> esconde o texto para você conferir o enquadramento e o foco.</p>
   <p class="muted">O espelho da câmera é só na tela; o vídeo gravado sai normal. Toque no texto para pausar e arraste para voltar ou avançar.</p>
   <div class="btns"><button class="btn" id="bSetOk">Fechar</button></div>
 </div></div>
@@ -159,8 +161,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <div class="sheet" id="sRev"><div class="card" id="review">
   <div class="row"><h2>Partes gravadas</h2><span class="meta" id="rvInfo"></span></div>
   <div id="parts"></div>
-  <div class="btns"><button class="btn ghost" id="bMore">Gravar mais</button><button class="btn acc" id="bSave">Salvar no iPhone</button></div>
-  <p class="muted">Em “Salvar no iPhone”, escolha <b>Salvar Vídeo</b>: cada parte vai para o app Fotos como um vídeo separado, na ordem.</p>
+  <div class="btns"><button class="btn ghost" id="bMore">Gravar mais</button><button class="btn acc" id="bSave">Salvar todas</button></div>
+  <p class="muted">Toque em <b>Salvar</b> e escolha <b>Salvar Vídeo</b> para mandar ao app Fotos. Vídeos longos levam alguns segundos para preparar. As partes ficam guardadas aqui, mesmo se o app fechar, até você apagar.</p>
   <p class="muted" id="saveMsg" role="status" style="font-weight:700;opacity:1"></p>
   <div class="btns"><button class="btn ghost" id="bDiscard">Apagar todas e recomeçar</button></div>
   <a id="dl" style="display:none"></a>
@@ -177,7 +179,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const DEF={text:"Olá! Este é o seu teleprompter.\n\nToque no lápis para colar o seu roteiro.\n\nUse o botão de play para o texto rolar sozinho, ou toque no texto para pausar.\n\nArraste a barrinha branca para deixar a faixa maior ou menor.\n\nPara gravar, toque no botão vermelho. O texto começa a rolar junto com a gravação.\n\nGire o iPhone para gravar na horizontal: tudo se ajusta.\n\nBoa gravação!",spd:6,fs:34,hh:38,op:55,cd:true,rst:true,auto:true,hand:true,mt:false,mc:true,facing:"user"};
+const DEF={text:"Olá! Este é o seu teleprompter.\n\nToque no lápis para colar o seu roteiro.\n\nUse o botão de play para o texto rolar sozinho, ou toque no texto para pausar.\n\nArraste a barrinha branca para deixar a faixa maior ou menor.\n\nPara gravar, toque no botão vermelho. O texto começa a rolar junto com a gravação.\n\nGire o iPhone para gravar na horizontal: tudo se ajusta.\n\nBoa gravação!",spd:6,fs:34,hh:38,op:55,cd:true,rst:true,hand:true,mt:false,mc:true,facing:"user"};
 let S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem("tp")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("tp",JSON.stringify(S))}catch(e){}};
@@ -193,7 +195,7 @@ function apply(){
   cam.classList.toggle("mir",S.facing==="user"&&S.mc);
   $("vSpd").textContent=S.spd;$("vFs").textContent=S.fs+" px";$("vHh").textContent=S.hh+"%";$("vOp").textContent=S.op+"%";
   for(const k of["spd","fs","hh","op"])$(k).value=S[k];
-  for(const k of["cd","rst","auto","mt","mc"])$(k).checked=S[k];$("hnd").checked=S.hand;
+  for(const k of["cd","rst","mt","mc"])$(k).checked=S[k];$("hnd").checked=S.hand;
   draw();
 }
 function maxY(){return Math.max(0,txt.scrollHeight-pr.clientHeight*0.3)}
@@ -208,7 +210,7 @@ function loop(t){
   if(!playing)return;
   const dt=last?(t-last)/1000:0;last=t;
   y+=dt*S.spd*S.fs*0.12;
-  if(y>=maxY()){y=maxY();setPlay(false);draw();if(rec&&S.auto)setTimeout(()=>{if(rec&&!playing)stopRec(true)},2000);return}
+  if(y>=maxY()){y=maxY();setPlay(false);draw();return} // o texto para no fim; a gravação continua até você pausar
   draw();requestAnimationFrame(loop);
 }
 function setPlay(on){
@@ -244,7 +246,7 @@ async function startCam(){
 $("bStart").onclick=async()=>{
   const err=$("err");err.style.display="none";
   if(!navigator.mediaDevices?.getUserMedia){err.textContent="Este navegador não liberou a câmera. Abra o link no Safari (endereço com https://).";err.style.display="block";return}
-  try{await startCam();$("start").classList.add("hide");keepAwake();if(S.hand)loadHand()}
+  try{await startCam();$("start").classList.add("hide");keepAwake();if(S.hand)loadHand();if(parts.length)showReview()}
   catch(e){err.textContent="Não consegui acessar a câmera e o microfone. Toque em “aA” na barra do Safari → Ajustes do Site → permita Câmera e Microfone, e tente de novo.";err.style.display="block"}
 };
 $("bFlip").onclick=async()=>{if(rec)return;S.facing=S.facing==="user"?"environment":"user";save();try{await startCam()}catch(e){}};
@@ -264,7 +266,33 @@ async function countdown(){
   for(let i=3;i>0;i--){c.textContent=i;await sleep(1000)}
   c.classList.remove("show");
 }
-let parts=[];
+let parts=[],pid=0,persistT=0,writes=Promise.resolve();
+/* banco local: cada segundo gravado vai direto para o armazenamento do iPhone,
+   assim vídeos longos não ficam só na memória e não se perdem se o app fechar */
+let dbP=null;
+function db(){
+  if(!dbP)dbP=new Promise((ok,no)=>{try{const r=indexedDB.open("tp-rec",1);
+    r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("parts",{keyPath:"id"});d.createObjectStore("chunks",{autoIncrement:true}).createIndex("pid","pid")};
+    r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}).catch(()=>null);
+  return dbP;
+}
+function tx(store,mode,fn){return db().then(d=>d&&new Promise((ok,no)=>{const t=d.transaction(store,mode);const r=fn(t.objectStore(store));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)}))}
+const putPart=m=>tx("parts","readwrite",s=>s.put(m)).catch(()=>{});
+const getChunks=id=>tx("chunks","readonly",s=>s.index("pid").getAll(id)).catch(()=>null);
+function delPart(id){return db().then(d=>d&&new Promise(ok=>{const t=d.transaction(["parts","chunks"],"readwrite");t.objectStore("parts").delete(id);const c=t.objectStore("chunks").index("pid").openCursor(IDBKeyRange.only(id));c.onsuccess=()=>{const k=c.result;if(k){k.delete();k.continue()}};t.oncomplete=ok;t.onerror=ok})).catch(()=>{})}
+async function loadSaved(){
+  try{navigator.storage?.persist?.()}catch(e){}
+  const metas=await tx("parts","readonly",s=>s.getAll()).catch(()=>null);
+  if(!metas||!metas.length)return;
+  for(const m of metas.sort((a,b)=>a.id-b.id)){
+    const cs=await getChunks(m.id);if(!cs||!cs.length){delPart(m.id);continue}
+    const b=new Blob(cs.map(c=>c.blob),{type:m.type});
+    if(!m.done&&b.size<60000){delPart(m.id);continue} // sobra de menos de 3 s, sem vídeo de verdade
+    parts.push({id:m.id,blob:b,url:URL.createObjectURL(b),secs:m.secs||cs.length,rec:!m.done});
+  }
+  updChip();
+}
+
 async function startRec(){
   if(!stream||!window.MediaRecorder||rec||$("rec").disabled)return;
   setPlay(false);if(S.rst&&!parts.length){y=0;draw()}
@@ -273,64 +301,101 @@ async function startRec(){
   $("rec").classList.add("on");$("rec").disabled=true;
   await countdown();$("rec").disabled=false;
   chunks=[];const type=pickType();
-  try{rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:8e6}:{})}catch(e){rec=new MediaRecorder(stream)}
-  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  rec.onstop=done;rec.start(1000);
+  // ~3 Mbps: boa qualidade em 1080p e arquivo bem menor (30 min ≈ 700 MB em vez de 1,8 GB)
+  try{rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:3e6,audioBitsPerSecond:128e3}:{})}catch(e){rec=new MediaRecorder(stream)}
+  pid=Date.now();const myId=pid,mt=(rec.mimeType||type||"video/mp4").split(";")[0];
+  const d=await db();let useDb=!!d;
+  if(useDb)putPart({id:myId,type:mt,secs:0,done:false});
+  rec.ondataavailable=e=>{
+    if(!e.data.size)return;
+    if(useDb){const blob=e.data;writes=writes.then(()=>tx("chunks","readwrite",s=>s.add({pid:myId,blob}))).catch(()=>{useDb=false;chunks.push(blob)})}
+    else chunks.push(e.data);
+  };
+  rec.onstop=()=>done(myId,mt);rec.start(1000);
   t0=Date.now();const h=$("hud");h.classList.add("show");
   const show=()=>{const s=Math.floor((Date.now()-t0)/1000);h.textContent=`Parte ${parts.length+1} · `+String(s/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
   show();tick=setInterval(show,250);
+  let n=0;persistT=setInterval(()=>{
+    if(!rec||rec.state!=="recording")return;
+    try{rec.requestData()}catch(e){} // força o envio dos dados já gravados para o armazenamento
+    if(useDb&&++n%5===0)putPart({id:myId,type:mt,secs:Math.round((Date.now()-t0)/1000),done:false});
+  },3000);
   setPlay(true);
 }
 let openAfter=false;
 function stopRec(review=false){openAfter=review;if(rec&&rec.state!=="inactive")rec.stop();setPlay(false)}
-function done(){
-  clearInterval(tick);$("hud").classList.remove("show");$("rec").classList.remove("on");
-  const type=(rec.mimeType||chunks[0]?.type||"video/mp4").split(";")[0];rec=null;
-  const b=new Blob(chunks,{type});
-  if(b.size)parts.push({blob:b,url:URL.createObjectURL(b),secs:Math.max(1,Math.round((Date.now()-t0)/1000))});
+async function done(id,type){
+  clearInterval(tick);clearInterval(persistT);$("hud").classList.remove("show");$("rec").classList.remove("on");
+  const secs=Math.max(1,Math.round((Date.now()-t0)/1000));rec=null;
+  await writes;
+  let b=null;
+  const cs=await getChunks(id);
+  if(cs&&cs.length){b=new Blob(cs.map(c=>c.blob).concat(chunks),{type});putPart({id,type,secs,done:true})}
+  else if(chunks.length)b=new Blob(chunks,{type});
+  chunks=[];
+  if(b&&b.size)parts.push({id,blob:b,url:URL.createObjectURL(b),secs});
   updChip();
   if(openAfter)showReview();
 }
 function updChip(){
   const c=$("chip");
-  c.textContent=parts.length?`Pausado · ${parts.length} ${parts.length>1?"partes":"parte"} · Ver e salvar`:"";
+  c.textContent=parts.length?`${parts.length} ${parts.length>1?"partes":"parte"} · Ver e salvar`:"";
   c.classList.toggle("show",!!parts.length&&!rec);
 }
 $("chip").onclick=()=>showReview();
 $("rec").onclick=()=>rec?stopRec():startRec();
 
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+const mb=b=>(b/1048576).toFixed(b>1e9?0:1);
 function showReview(){
   setPlay(false);
-  const tot=parts.reduce((a,p)=>a+p.secs,0),mb=parts.reduce((a,p)=>a+p.blob.size,0)/1048576;
-  $("rvInfo").textContent=parts.length?`${parts.length} · ${fmt(tot)} · ${mb.toFixed(1)} MB`:"";
-  $("parts").innerHTML=parts.length?parts.map((p,i)=>`<div class="part"><video playsinline controls preload="metadata" src="${p.url}"></video><div class="row"><span class="meta">Parte ${i+1} · ${fmt(p.secs)}</span><button data-del="${i}">Apagar esta parte</button></div></div>`).join(""):'<p class="muted">Nenhuma parte gravada.</p>';
-  $("bSave").disabled=!parts.length;$("saveMsg").textContent="";
+  const tot=parts.reduce((a,p)=>a+p.secs,0),size=parts.reduce((a,p)=>a+p.blob.size,0);
+  $("rvInfo").textContent=parts.length?`${parts.length} · ${fmt(tot)} · ${mb(size)} MB`:"";
+  $("parts").innerHTML=parts.length?parts.map((p,i)=>`<div class="part"><video playsinline controls preload="metadata" src="${p.url}"></video><div class="row"><span class="meta">Parte ${i+1} · ${fmt(p.secs)} · ${mb(p.blob.size)} MB${p.rec?" · recuperada":""}</span><span><button data-del="${i}">Apagar</button> <button class="sv" data-save="${i}">Salvar</button></span></div></div>`).join(""):'<p class="muted">Nenhuma parte gravada.</p>';
+  document.querySelectorAll("#parts video").forEach((v,i)=>v.onloadedmetadata=()=>{const q=parts[i];if(q&&q.rec&&isFinite(v.duration)&&v.duration>0){q.secs=Math.round(v.duration);v.parentNode.querySelector(".meta").textContent=`Parte ${i+1} · ${fmt(q.secs)} · ${mb(q.blob.size)} MB · recuperada`}});
+  $("bSave").disabled=!parts.length;$("bSave").style.display=parts.length>1?"":"none";$("saveMsg").textContent="";
   $("sRev").classList.add("show");
 }
-$("parts").onclick=e=>{const i=e.target.dataset?.del;if(i==null)return;URL.revokeObjectURL(parts[i].url);parts.splice(+i,1);showReview();updChip()};
+$("parts").onclick=async e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.save!=null){saveFiles([parts[+t.dataset.save]],+t.dataset.save);return}
+  const i=+t.dataset.del;
+  if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="Toque de novo para apagar";setTimeout(()=>{t.dataset.sure="";t.textContent="Apagar"},3000);return}
+  URL.revokeObjectURL(parts[i].url);delPart(parts[i].id);parts.splice(i,1);showReview();updChip();
+};
 $("bMore").onclick=()=>{$("sRev").classList.remove("show");document.querySelectorAll("#parts video").forEach(v=>v.pause());updChip()};
 
-function stamp(){const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`}
-$("bSave").onclick=async()=>{
-  if(!parts.length)return;
-  const msg=$("saveMsg");msg.textContent="";const st=stamp();
-  const files=parts.map((p,i)=>{const mp4=!p.blob.type.includes("webm");return new File([p.blob],`teleprompter-${st}-parte${String(i+1).padStart(2,"0")}.${mp4?"mp4":"webm"}`,{type:mp4?"video/mp4":"video/webm"})});
+function stamp(id){const d=new Date(id||Date.now()),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`}
+function toFile(p,i){const mp4=!p.blob.type.includes("webm");return new File([p.blob],`teleprompter-${stamp(p.id)}-parte${String(i+1).padStart(2,"0")}.${mp4?"mp4":"webm"}`,{type:mp4?"video/mp4":"video/webm"})}
+async function saveFiles(list,first=0){
+  const msg=$("saveMsg");
+  const files=list.map((p,k)=>toFile(p,first+k));
+  msg.textContent="Preparando o vídeo… (vídeos longos podem levar alguns segundos)";
+  let why="";
   if(navigator.share){
-    try{await navigator.share({files});msg.textContent="Pronto! Se escolheu “Salvar Vídeo”, as partes estão no app Fotos.";return}
-    catch(e){if(e.name==="AbortError")return}
+    try{await navigator.share({files});msg.textContent="Pronto! Se escolheu “Salvar Vídeo”, está no app Fotos. A parte continua guardada aqui até você apagar.";return}
+    catch(e){if(e.name==="AbortError"){msg.textContent="";return}why=e.name}
   }
   try{
-    for(const f of files){const a=$("dl");a.href=URL.createObjectURL(f);a.download=f.name;a.click();await sleep(600)}
-    msg.textContent="Os vídeos foram baixados para o app Arquivos (pasta Downloads). Abra cada um, toque em Compartilhar e escolha “Salvar Vídeo”.";
-  }catch(e){msg.textContent="Não consegui salvar. Abra o site direto no Safari (fora do atalho da Tela de Início) e tente de novo."}
+    for(const f of files){const a=$("dl");a.href=URL.createObjectURL(f);a.download=f.name;a.click();await sleep(800)}
+    msg.textContent="Enviei para o app Arquivos (pasta Downloads). Abra lá, toque em Compartilhar e escolha “Salvar Vídeo”. A parte continua guardada aqui até você apagar.";
+  }catch(e){msg.textContent=`Não consegui salvar (${why||e.name}). A gravação continua guardada aqui: tente de novo, ou abra o site direto no Safari.`}
+}
+$("bSave").onclick=()=>{
+  if(!parts.length)return;
+  const size=parts.reduce((a,p)=>a+p.blob.size,0);
+  if(size>500*1048576){$("saveMsg").textContent="Juntas, as partes são grandes demais para salvar de uma vez. Use o botão Salvar de cada parte, uma de cada vez.";return}
+  saveFiles(parts,0);
 };
 $("bDiscard").onclick=()=>{
   if($("bDiscard").dataset.sure!=="1"){$("bDiscard").dataset.sure="1";$("bDiscard").textContent="Toque de novo para apagar tudo";setTimeout(()=>{$("bDiscard").dataset.sure="";$("bDiscard").textContent="Apagar todas e recomeçar"},3000);return}
   $("bDiscard").dataset.sure="";$("bDiscard").textContent="Apagar todas e recomeçar";
-  parts.forEach(p=>URL.revokeObjectURL(p.url));parts=[];y=0;draw();
+  parts.forEach(p=>{URL.revokeObjectURL(p.url);delPart(p.id)});parts=[];y=0;draw();
   $("sRev").classList.remove("show");updChip();
 };
+
+/* mostrar / ocultar o texto */
+$("bHide").onclick=()=>{const on=!document.body.classList.toggle("notext");$("bHide").setAttribute("aria-pressed",String(!on));$("bHide").setAttribute("aria-label",on?"Ocultar o texto":"Mostrar o texto");if(!on)setPlay(false)};
 
 /* ---------- painéis ---------- */
 const open=id=>{setPlay(false);$(id).classList.add("show")};
@@ -344,7 +409,7 @@ $("bDone").onclick=()=>{close("sEdit");y=0;apply()};
 $("bSet").onclick=()=>open("sSet");
 $("bSetOk").onclick=()=>close("sSet");
 for(const k of["spd","fs","hh","op"])$(k).oninput=e=>{S[k]=+e.target.value;save();apply()};
-for(const k of["cd","rst","auto","mt","mc"])$(k).onchange=e=>{S[k]=e.target.checked;save();apply()};
+for(const k of["cd","rst","mt","mc"])$(k).onchange=e=>{S[k]=e.target.checked;save();apply()};
 $("hnd").onchange=e=>{S.hand=e.target.checked;save();if(S.hand)loadHand();else showHand("")};
 
 /* ---------- controle remoto / teclado Bluetooth ---------- */
@@ -393,7 +458,7 @@ const re=()=>requestAnimationFrame(draw);
 addEventListener("resize",re);addEventListener("orientationchange",()=>setTimeout(draw,300));
 new ResizeObserver(re).observe(pr);
 
-apply();
+apply();loadSaved();
 }
 </script>
 </body>
